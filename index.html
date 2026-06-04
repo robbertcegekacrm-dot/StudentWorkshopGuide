@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CHE Hands-on Training | Cegeka</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Open+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --purple:#4B1E78;
+    --purple-deep:#3A1660;
+    --purple-light:#6B3FA0;
+    --cyan:#00AEEF;
+    --cyan-deep:#0090c5;
+    --magenta:#8E1E63;
+    --ink:#1d1830;
+    --grey:#5a5570;
+    --bg:#f4f2f8;
+    --card:#ffffff;
+    --line:#e6e2f0;
+    --code-bg:#1e1633;
+    --ok:#1f9d55;
+    --shadow:0 10px 40px rgba(75,30,120,.10);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Open Sans',sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,h4,.head{font-family:'Poppins',sans-serif;font-weight:600}
+  .wrap{max-width:920px;margin:0 auto;padding:0 24px}
+
+  /* ===== Top bar ===== */
+  .topbar{
+    background:linear-gradient(110deg,var(--purple-deep),var(--purple) 55%,var(--purple-light));
+    color:#fff;padding:18px 0;position:sticky;top:0;z-index:50;
+    box-shadow:0 4px 24px rgba(58,22,96,.35);
+  }
+  .topbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .brand{display:flex;align-items:center;gap:12px;font-family:'Poppins';font-weight:600;font-size:18px}
+  .brand .dot{width:26px;height:26px;border-radius:50%;
+    background:conic-gradient(from 200deg,#00AEEF,#8E1E63,#6B3FA0,#00AEEF);
+    box-shadow:0 0 0 3px rgba(255,255,255,.15)}
+  .topbar .ctx{font-size:13px;opacity:.85;font-weight:400}
+  .home-btn{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);
+    color:#fff;padding:7px 14px;border-radius:8px;font-size:13px;cursor:pointer;
+    font-family:'Poppins';transition:.2s;display:none}
+  .home-btn:hover{background:rgba(255,255,255,.28)}
+  .home-btn.show{display:inline-block}
+
+  /* ===== HOME ===== */
+  .hero{padding:56px 0 30px;text-align:center}
+  .hero .kicker{color:var(--cyan-deep);font-family:'Poppins';font-weight:600;
+    letter-spacing:.12em;text-transform:uppercase;font-size:13px;margin-bottom:14px}
+  .hero h1{font-size:38px;line-height:1.15;font-weight:700;margin-bottom:16px}
+  .hero p{max-width:620px;margin:0 auto;color:var(--grey);font-size:17px}
+
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:24px 0 60px}
+  @media(max-width:720px){.cards{grid-template-columns:1fr}.hero h1{font-size:30px}}
+  .tcard{
+    background:var(--card);border-radius:18px;padding:30px;cursor:pointer;
+    border:1px solid var(--line);box-shadow:var(--shadow);transition:.25s;
+    position:relative;overflow:hidden;text-align:left;
+  }
+  .tcard:hover{transform:translateY(-5px);box-shadow:0 18px 50px rgba(75,30,120,.18)}
+  .tcard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px}
+  .tcard.app::before{background:var(--cyan)}
+  .tcard.agent::before{background:var(--magenta)}
+  .tcard .ico{font-size:34px;margin-bottom:14px;display:block}
+  .tcard .label{font-family:'Poppins';font-weight:600;font-size:12px;letter-spacing:.1em;
+    text-transform:uppercase;margin-bottom:8px}
+  .tcard.app .label{color:var(--cyan-deep)}
+  .tcard.agent .label{color:var(--magenta)}
+  .tcard h3{font-size:21px;margin-bottom:10px;font-weight:600}
+  .tcard p{color:var(--grey);font-size:14.5px;margin-bottom:18px}
+  .tcard .meta{display:flex;gap:18px;font-size:13px;color:var(--grey);margin-bottom:18px}
+  .tcard .meta b{color:var(--ink);font-weight:600}
+  .tcard .go{font-family:'Poppins';font-weight:600;font-size:14px;display:inline-flex;
+    align-items:center;gap:8px}
+  .tcard.app .go{color:var(--cyan-deep)}
+  .tcard.agent .go{color:var(--magenta)}
+
+  .tips{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px 28px;
+    margin-bottom:60px;box-shadow:var(--shadow)}
+  .tips h4{font-size:16px;margin-bottom:12px;color:var(--purple)}
+  .tips ul{list-style:none;display:grid;gap:10px}
+  .tips li{padding-left:26px;position:relative;font-size:14.5px;color:var(--grey)}
+  .tips li::before{content:"✓";position:absolute;left:0;color:var(--cyan-deep);font-weight:700}
+
+  /* ===== TRAINING VIEW ===== */
+  .training{display:none;padding:34px 0 80px}
+  .training.active{display:block;animation:fade .4s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .thead{margin-bottom:22px}
+  .thead .label{font-family:'Poppins';font-weight:600;font-size:12px;letter-spacing:.1em;
+    text-transform:uppercase;margin-bottom:8px}
+  .training.app .label{color:var(--cyan-deep)}
+  .training.agent .label{color:var(--magenta)}
+  .thead h2{font-size:27px;font-weight:700}
+
+  /* progress */
+  .progress{display:flex;gap:6px;margin:18px 0 26px;flex-wrap:wrap}
+  .pdot{flex:1;min-width:18px;height:7px;border-radius:4px;background:var(--line);transition:.3s;cursor:pointer}
+  .training.app .pdot.done,.training.app .pdot.current{background:var(--cyan)}
+  .training.agent .pdot.done,.training.agent .pdot.current{background:var(--magenta)}
+  .pdot.current{box-shadow:0 0 0 3px rgba(0,174,239,.2)}
+  .training.agent .pdot.current{box-shadow:0 0 0 3px rgba(142,30,99,.2)}
+
+  /* step card */
+  .step{background:var(--card);border-radius:18px;padding:34px 36px;box-shadow:var(--shadow);
+    border:1px solid var(--line);min-height:300px}
+  @media(max-width:720px){.step{padding:24px 20px}}
+  .step .num{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;
+    border-radius:12px;font-family:'Poppins';font-weight:700;font-size:17px;color:#fff;margin-bottom:16px}
+  .training.app .num{background:linear-gradient(135deg,var(--cyan),var(--cyan-deep))}
+  .training.agent .num{background:linear-gradient(135deg,var(--magenta),var(--purple))}
+  .step .opt{font-size:12px;font-weight:600;font-family:'Poppins';color:#fff;background:var(--grey);
+    padding:3px 10px;border-radius:20px;margin-left:10px;vertical-align:middle;letter-spacing:.04em}
+  .step h3{font-size:23px;margin-bottom:14px;font-weight:600}
+  .step .lead{color:var(--grey);font-size:15.5px;margin-bottom:22px}
+
+  .substeps{list-style:none;display:grid;gap:14px;margin-bottom:8px}
+  .substeps li{display:flex;gap:14px;align-items:flex-start;font-size:15px}
+  .substeps li .b{flex:0 0 26px;height:26px;border-radius:50%;background:var(--bg);
+    border:1.5px solid var(--line);font-family:'Poppins';font-weight:600;font-size:13px;
+    display:flex;align-items:center;justify-content:center;color:var(--purple);margin-top:2px}
+  .substeps li .txt{flex:1}
+  .substeps li .txt b{font-weight:600}
+
+  .click{display:inline-flex;align-items:center;gap:6px;background:#eef7ff;border:1px solid #cfeaff;
+    color:var(--cyan-deep);font-family:'Poppins';font-weight:600;font-size:13px;
+    padding:2px 9px;border-radius:7px;white-space:nowrap}
+  .click::before{content:"👆"}
+  .training.agent .click{background:#fbeef5;border-color:#f3cfe2;color:var(--magenta)}
+  .training.agent .click::before{content:"👆"}
+
+  .note{background:#fff8e8;border:1px solid #f5e3b3;border-left:4px solid #e0a800;
+    border-radius:10px;padding:14px 18px;font-size:14px;color:#6b5400;margin-top:20px}
+  .note b{font-weight:700}
+  .infobox{background:#f0fbff;border:1px solid #cfeefb;border-left:4px solid var(--cyan);
+    border-radius:10px;padding:14px 18px;font-size:14px;color:#0c5a72;margin-top:20px}
+  .training.agent .infobox{background:#faf0f6;border-color:#f0d4e4;border-left-color:var(--magenta);color:#6a1547}
+
+  /* code block */
+  .codewrap{margin-top:20px}
+  .codewrap .clabel{font-family:'Poppins';font-weight:600;font-size:13px;color:var(--purple);
+    margin-bottom:8px;display:flex;align-items:center;gap:8px}
+  .codewrap .clabel .tag{background:var(--purple);color:#fff;font-size:11px;padding:2px 8px;border-radius:6px;letter-spacing:.04em}
+  .codebox{background:var(--code-bg);border-radius:12px;position:relative;overflow:hidden;
+    border:1px solid #2d2150}
+  .codebox pre{padding:18px 18px;overflow-x:auto;color:#e8e3ff;font-size:13px;line-height:1.65;
+    font-family:'Consolas','Monaco',monospace;white-space:pre}
+  .codebox .copy{position:absolute;top:10px;right:10px;background:rgba(255,255,255,.12);
+    border:1px solid rgba(255,255,255,.2);color:#fff;font-family:'Poppins';font-weight:500;
+    font-size:12px;padding:6px 12px;border-radius:7px;cursor:pointer;transition:.2s;display:flex;align-items:center;gap:6px}
+  .codebox .copy:hover{background:rgba(255,255,255,.25)}
+  .codebox .copy.copied{background:var(--ok);border-color:var(--ok)}
+  .field-table{width:100%;border-collapse:collapse;margin-top:6px;font-size:14px}
+  .field-table th,.field-table td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}
+  .field-table th{font-family:'Poppins';font-weight:600;color:var(--purple);background:var(--bg)}
+  .field-table td code{background:var(--bg);padding:2px 7px;border-radius:5px;font-size:13px;color:var(--magenta)}
+
+  /* nav buttons */
+  .nav{display:flex;justify-content:space-between;align-items:center;margin-top:24px;gap:12px}
+  .btn{font-family:'Poppins';font-weight:600;font-size:15px;padding:13px 26px;border-radius:11px;
+    cursor:pointer;border:none;transition:.2s;display:inline-flex;align-items:center;gap:8px}
+  .btn.prev{background:#fff;color:var(--purple);border:1.5px solid var(--line)}
+  .btn.prev:hover{border-color:var(--purple);background:#faf8ff}
+  .btn.prev:disabled{opacity:.4;cursor:not-allowed}
+  .btn.next{background:linear-gradient(135deg,var(--purple),var(--purple-light));color:#fff;
+    box-shadow:0 6px 20px rgba(75,30,120,.3)}
+  .btn.next:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(75,30,120,.4)}
+  .stepcount{font-size:14px;color:var(--grey);font-family:'Poppins';font-weight:500}
+
+  .done-screen{text-align:center;padding:30px 10px}
+  .done-screen .big{font-size:46px;margin-bottom:10px}
+  .done-screen h3{font-size:24px;margin-bottom:10px}
+  .done-screen p{color:var(--grey);max-width:480px;margin:0 auto 24px}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap">
+    <div class="brand"><span class="dot"></span> Cegeka <span style="opacity:.5;font-weight:400">×</span> CHE</div>
+    <button class="home-btn" id="homeBtn" onclick="goHome()">← Overzicht</button>
+  </div>
+</div>
+
+<!-- ============ HOME ============ -->
+<div id="home">
+  <div class="wrap">
+    <div class="hero">
+      <div class="kicker">Hands-on Power Platform &amp; AI</div>
+      <h1>Bouw vandaag je eerste app en agent</h1>
+      <p>Twee korte trainingen waarin je zelf aan de slag gaat. Kies hieronder een training en loop stap voor stap mee. Je kunt code en teksten direct kopiëren.</p>
+    </div>
+
+    <div class="cards">
+      <div class="tcard app" onclick="openTraining('app')">
+        <span class="ico">📱</span>
+        <div class="label">Training 1 · Power Apps</div>
+        <h3>Bezoekersregistratie-app voor CHE</h3>
+        <p>CHE ontvangt dagelijks bezoekers. Bouw een tabel, een aanmeld-app en een beheer-app zodat duidelijk is wie wanneer langs is geweest.</p>
+        <div class="meta"><span><b>5</b> stappen</span><span><b>±45</b> min</span><span><b>Geen</b> ervaring nodig</span></div>
+        <span class="go">Start training →</span>
+      </div>
+
+      <div class="tcard agent" onclick="openTraining('agent')">
+        <span class="ico">🤖</span>
+        <div class="label">Training 2 · Copilot Studio</div>
+        <h3>Toelatingsagent voor CHE</h3>
+        <p>Bouw een AI-agent die toelatingsvragen van studenten beoordeelt, om aanvullende informatie vraagt en een taak aanmaakt voor een studiebegeleider.</p>
+        <div class="meta"><span><b>7</b> stappen</span><span><b>±50</b> min</span><span><b>Geen</b> ervaring nodig</span></div>
+        <span class="go">Start training →</span>
+      </div>
+    </div>
+
+    <div class="tips">
+      <h4>Voordat je begint</h4>
+      <ul>
+        <li>Je werkt in een Engelstalige omgeving. Knopnamen noemen we daarom in het Engels (bijv. <b>+ New</b>, <b>Publish</b>).</li>
+        <li>Werk in tweetallen, één scherm volstaat. De ander leest mee en kopieert.</li>
+        <li>Zie je een <span class="click" style="vertical-align:middle">knop</span>-markering? Dat is de plek waar je moet klikken.</li>
+        <li>Vastgelopen? Steek je hand op, een van ons loopt rond.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ============ TRAINING 1: APP ============ -->
+<div class="training app" id="training-app">
+  <div class="wrap">
+    <div class="thead">
+      <div class="label">Training 1 · Power Apps</div>
+      <h2>Bezoekersregistratie-app voor CHE</h2>
+    </div>
+    <div class="progress" id="prog-app"></div>
+    <div class="step" id="stepbox-app"></div>
+    <div class="nav">
+      <button class="btn prev" id="prev-app" onclick="step('app',-1)">← Vorige</button>
+      <span class="stepcount" id="count-app"></span>
+      <button class="btn next" id="next-app" onclick="step('app',1)">Volgende →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ TRAINING 2: AGENT ============ -->
+<div class="training agent" id="training-agent">
+  <div class="wrap">
+    <div class="thead">
+      <div class="label">Training 2 · Copilot Studio</div>
+      <h2>Toelatingsagent voor CHE</h2>
+    </div>
+    <div class="progress" id="prog-agent"></div>
+    <div class="step" id="stepbox-agent"></div>
+    <div class="nav">
+      <button class="btn prev" id="prev-agent" onclick="step('agent',-1)">← Vorige</button>
+      <span class="stepcount" id="count-agent"></span>
+      <button class="btn next" id="next-agent" onclick="step('agent',1)">Volgende →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------- helpers to build markup safely ---------- */
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+function codeBlock(label, tag, code){
+  return `<div class="codewrap">
+    <div class="clabel"><span class="tag">${tag}</span> ${label}</div>
+    <div class="codebox">
+      <button class="copy" onclick="copyCode(this)">📋 Kopiëren</button>
+      <pre data-code="${encodeURIComponent(code)}">${esc(code)}</pre>
+    </div>
+  </div>`;
+}
+
+function copyCode(btn){
+  const code = decodeURIComponent(btn.parentElement.querySelector('pre').dataset.code);
+  navigator.clipboard.writeText(code).then(()=>{
+    btn.classList.add('copied');btn.textContent='✓ Gekopieerd';
+    setTimeout(()=>{btn.classList.remove('copied');btn.innerHTML='📋 Kopiëren';},1800);
+  });
+}
+
+/* ---------- POWER FX snippets (from the screenshot) ---------- */
+const fx = {
+  register: `Patch(
+    Registraties,
+    Defaults(Registraties),
+    {
+        Naam: txtNaam.Text,
+        Bedrijfsnaam: txtBedrijf.Text,
+        Telefoonnummer: txtTelefoon.Text,
+        Email: txtEmail.Text,
+        Bezoekdatum: Now()
+    }
+);
+Notify("Bedankt, je bent geregistreerd!", NotificationType.Success);
+Reset(txtNaam); Reset(txtBedrijf); Reset(txtTelefoon); Reset(txtEmail)`,
+  gallery: `SortByColumns(
+    Filter(
+        Registraties,
+        DateValue(Text(Bezoekdatum)) = Today()
+    ),
+    "Bezoekdatum",
+    SortOrder.Descending
+)`,
+  title: `"Bezoekers vandaag (" & CountRows(Gallery1.AllItems) & ")"`
+};
+
+/* ---------- TRAINING DATA ---------- */
+const DATA = {
+  app:[
+    {
+      n:1,title:"Open Power Apps",
+      lead:"We beginnen in de maakomgeving van Power Apps. Hier bouw je straks alles: de gegevens én de app.",
+      subs:[
+        ['1','Ga in je browser naar <b>make.powerapps.com</b>'],
+        ['2','Log in met je <b>CHE / Cegeka account</b>'],
+        ['3','Controleer rechtsboven of je in de juiste omgeving zit (<span class="click">Environment</span>). Twijfel je? Vraag het ons.']
+      ],
+      info:"Dit is de plek waar makers werken. De gebruikers van je app hoeven hier nooit te komen."
+    },
+    {
+      n:2,title:"Maak een tabel voor de gegevens",
+      lead:"Een app heeft een plek nodig om gegevens te bewaren. Dat doen we met een tabel in Dataverse. We noemen de tabel <b>Registraties</b>.",
+      subs:[
+        ['1','Klik links op <span class="click">Tables</span>'],
+        ['2','Klik op <span class="click">+ New table</span> → <b>New table</b>'],
+        ['3','Geef als naam <b>Registraties</b> en klik op <span class="click">Save</span>'],
+        ['4','Voeg nu de kolommen toe via <span class="click">+ New column</span>. Gebruik de tabel hieronder.'],
+        ['5','Als alle kolommen er staan: klik op <span class="click">Save</span>. De tabel is meteen gepubliceerd.']
+      ],
+      table:[
+        ['Naam','Single line of text'],
+        ['Bedrijfsnaam','Single line of text'],
+        ['Bezoekdatum','Date and time'],
+        ['Telefoonnummer','Phone / Single line of text'],
+        ['Email','Email / Single line of text']
+      ],
+      note:"Tip: er staat al een standaardkolom <b>Name</b> in de tabel. Die mag je laten staan of hergebruiken als <b>Naam</b>."
+    },
+    {
+      n:3,title:"Bouw de aanmeld-app",
+      lead:"Nu maken we de app waarin bezoekers zich aanmelden: invoervelden, een knop om op te slaan en een overzicht van wie er vandaag is.",
+      subs:[
+        ['1','Klik links op <span class="click">Apps</span> → <span class="click">+ New app</span> → <b>Canvas</b>'],
+        ['2','Kies de indeling <b>Tablet</b> en geef de app een naam, bijv. <b>CHE Bezoekers</b>'],
+        ['3','Voeg invoervelden toe (<span class="click">+ Insert</span> → <b>Text input</b>) en noem ze: <b>txtNaam</b>, <b>txtBedrijf</b>, <b>txtTelefoon</b>, <b>txtEmail</b>'],
+        ['4','Voeg een knop toe (<span class="click">+ Insert</span> → <b>Button</b>) met tekst "Aanmelden". Plak in de <b>OnSelect</b> de code hieronder.'],
+        ['5','Voeg een <b>Gallery</b> toe (<span class="click">+ Insert</span> → <b>Vertical gallery</b>), kies <b>Registraties</b> als bron en plak de Items-code.']
+      ],
+      codes:[
+        ['Knop "Aanmelden" → eigenschap OnSelect','OnSelect',fx.register],
+        ['Gallery → eigenschap Items (bezoekers van vandaag)','Items',fx.gallery],
+        ['Optioneel: titel boven de lijst → eigenschap Text','Text',fx.title]
+      ],
+      info:"Een eigenschap selecteer je linksboven in de formulebalk. Klik het element aan, kies de eigenschap (OnSelect / Items / Text) en plak de code."
+    },
+    {
+      n:4,title:"Testen",
+      lead:"Tijd om te kijken of alles werkt. We doorlopen de volledige flow als een echte bezoeker.",
+      subs:[
+        ['1','Klik rechtsboven op <span class="click">▷ Preview the app</span> (of toets F5)'],
+        ['2','Vul een naam, bedrijf, telefoon en e-mail in'],
+        ['3','Klik op <b>Aanmelden</b> → je ziet een groene bevestiging'],
+        ['4','Controleer dat de nieuwe bezoeker direct in de lijst verschijnt'],
+        ['5','Sluit de preview en klik op <span class="click">Save</span> en daarna <span class="click">Publish</span>']
+      ],
+      note:"Werkt het niet? Check of je veldnamen (txtNaam, txtBedrijf…) exact overeenkomen met de namen in de code. Hoofdletters tellen mee."
+    },
+    {
+      n:5,title:"Beheer-app voor het bezoekersteam",opt:true,
+      lead:"Een Canvas-app is fijn voor invoer. Voor het CHE-team dat alle bezoekers wil terugzien, is een <b>Model-driven app</b> handiger: die maakt automatisch nette lijsten en formulieren op je tabel.",
+      subs:[
+        ['1','Ga naar <span class="click">Apps</span> → <span class="click">+ New app</span> → <b>Model-driven</b>'],
+        ['2','Geef de app een naam, bijv. <b>CHE Bezoekersbeheer</b>'],
+        ['3','Klik op <span class="click">+ Add page</span> → <b>Dataverse table</b> → kies <b>Registraties</b>'],
+        ['4','Klik op <span class="click">Save</span> en daarna <span class="click">Publish</span>'],
+        ['5','Klik op <span class="click">▷ Play</span> en bekijk hoe het team alle bezoekers kan zoeken, filteren en bewerken.']
+      ],
+      info:"Mooi om te zien: dezelfde tabel voedt nu twee apps. Eén voor de balie, één voor het beheer. Dat is de kracht van het platform."
+    }
+  ],
+
+  agent:[
+    {
+      n:1,title:"Open Copilot Studio",
+      lead:"We bouwen een AI-agent in Copilot Studio. Daarmee kun je zonder code een slimme assistent maken die vragen begrijpt en zelf acties uitvoert.",
+      subs:[
+        ['1','Ga in je browser naar <b>copilotstudio.microsoft.com</b>'],
+        ['2','Log in met je <b>CHE / Cegeka account</b>'],
+        ['3','Controleer rechtsboven of je in dezelfde <span class="click">Environment</span> zit als in training 1.']
+      ],
+      info:"Een agent is meer dan een chatbot: hij kan informatie opzoeken, redeneren en zelfstandig taken uitvoeren, zoals een e-mail sturen of een taak aanmaken."
+    },
+    {
+      n:2,title:"Maak een nieuwe agent",
+      lead:"We maken de agent en geven hem zijn opdracht mee via instructies. Die instructies bepalen hoe de agent zich gedraagt.",
+      subs:[
+        ['1','Klik op <span class="click">+ Create</span> → <span class="click">New agent</span>'],
+        ['2','Sla de chat-opbouw over en kies <span class="click">Configure</span> (tabblad bovenaan)'],
+        ['3','Geef als naam: <b>CHE Toelatingsagent</b>'],
+        ['4','Plak de beschrijving en de instructies hieronder in de juiste velden.']
+      ],
+      codes:[
+        ['Veld "Description"','DESCRIPTION',
+`Een assistent voor het CHE die studenten helpt te beoordelen of zij voldoen aan de toelatingseisen van een opleiding. De agent beantwoordt vragen via chat en e-mail en schakelt door naar een studiebegeleider wanneer een persoonlijke beoordeling nodig is.`],
+        ['Veld "Instructions"','INSTRUCTIONS',
+`Je bent de toelatingsassistent van de Christelijke Hogeschool Ede (CHE).
+
+Je doel is om te beoordelen of een (potentiële) student voldoet aan de toelatingseisen van de gekozen opleiding.
+
+Werkwijze:
+1. Vraag altijd eerst om: de gewenste opleiding, het hoogst behaalde diploma, het profiel of de vakken, en het afstudeerjaar.
+2. Gebruit uitsluitend de kennisbron met toelatingseisen om te beoordelen of iemand voldoet. Verzin geen eisen.
+3. Ontbreekt er informatie? Vraag in de chat of per e-mail vriendelijk om de ontbrekende gegevens. Stel één vraag tegelijk.
+4. Is alle informatie compleet? Maak dan een taak aan voor een studiebegeleider om contact op te nemen met de (potentiële) student en de toelating definitief te beoordelen. Vermeld in de taak de naam, de opleiding en de aangeleverde gegevens.
+5. Wees vriendelijk, duidelijk en bemoedigend. Geef nooit een definitief "afgewezen", maar leg uit dat een studiebegeleider de laatste beoordeling doet.`]
+      ],
+      info:"De instructies zijn het brein van je agent. Hoe duidelijker je het gedrag beschrijft, hoe beter de agent presteert."
+    },
+    {
+      n:3,title:"Voeg de toelatingseisen toe als kennisbron",
+      lead:"De agent moet ergens de echte eisen kunnen opzoeken. Die geven we mee als kennisbron. Kopieer de tekst hieronder, sla hem op als bestand (bijv. <b>toelatingseisen.txt</b>) en upload hem.",
+      subs:[
+        ['1','Scroll naar het onderdeel <span class="click">Knowledge</span>'],
+        ['2','Klik op <span class="click">+ Add knowledge</span> → <b>Files / Upload</b>'],
+        ['3','Maak van de tekst hieronder een bestand en upload het (of plak als <b>Document</b> als die optie er is)'],
+        ['4','Wacht tot de status op <b>Ready</b> staat.']
+      ],
+      codes:[
+        ['Kennisbron: toelatingseisen CHE (voorbeeld)','KENNISBRON',
+`TOELATINGSEISEN CHE (voorbeeld voor de workshop)
+
+Opleiding: HBO Bedrijfskunde
+- Toelaatbaar met: havo (alle profielen), vwo, of mbo niveau 4.
+- Bij havo met profiel C&M: aanvullende eis wiskunde A of M&O.
+- 21+ regeling: toelaatbaar via een toelatingsassessment.
+
+Opleiding: HBO Verpleegkunde
+- Toelaatbaar met: havo met profiel N&G of N&T, vwo, of mbo niveau 4 (zorg/welzijn).
+- Havo met profiel C&M of E&M: alleen met certificaat biologie.
+
+Opleiding: HBO ICT / Software Development
+- Toelaatbaar met: havo (N&G, N&T of E&M met wiskunde), vwo, of mbo niveau 4 (ICT).
+- Havo met profiel C&M: aanvullende eis wiskunde A.
+
+Opleiding: HBO Leraar Basisonderwijs (Pabo)
+- Toelaatbaar met: havo, vwo of mbo niveau 4.
+- Aanvullende toelatingstoetsen vereist voor: aardrijkskunde, geschiedenis en natuur & techniek.
+
+Algemeen:
+- Een afgeronde hbo- of wo-opleiding geeft altijd toelating.
+- Bij twijfel beslist de studiebegeleider na een persoonlijk gesprek.`]
+      ],
+      note:"Maak de tekst makkelijk een bestand: kopieer hem, plak in Kladblok/Notepad en sla op als toelatingseisen.txt."
+    },
+    {
+      n:4,title:"Zet een e-mailtrigger aan",
+      lead:"Naast de chat willen we dat de agent reageert op binnenkomende e-mail. Daarvoor voegen we een trigger toe.",
+      subs:[
+        ['1','Ga naar het tabblad <span class="click">Triggers</span> (of <b>Topics → Triggers</b>)'],
+        ['2','Klik op <span class="click">+ Add trigger</span>'],
+        ['3','Kies <b>When a new email arrives</b> (Office 365 Outlook)'],
+        ['4','Koppel het postvak en bevestig de verbinding (<span class="click">Connect</span>)'],
+        ['5','Laat de agent het onderwerp en de tekst van de e-mail gebruiken als invoer.']
+      ],
+      info:"Een trigger bepaalt wanneer de agent vanzelf in actie komt. Hier: zodra er een e-mail binnenkomt met een toelatingsvraag."
+    },
+    {
+      n:5,title:"Voeg de tools toe: e-mail en taak",
+      lead:"Een agent wordt pas krachtig als hij iets kan dóén. We geven hem twee acties (tools): aanvullende vragen mailen, en een taak aanmaken voor een studiebegeleider.",
+      subs:[
+        ['1','Ga naar het tabblad <span class="click">Tools</span> → <span class="click">+ Add tool</span>'],
+        ['2','Tool 1: kies <b>Send an email (V2)</b> (Office 365 Outlook). Hiermee vraagt de agent om ontbrekende info.'],
+        ['3','Tool 2: kies <b>Create a task</b> (Microsoft Planner of To Do). Hiermee maakt de agent een taak voor de studiebegeleider.'],
+        ['4','Geef elke tool een korte beschrijving zodat de agent weet wanneer hij hem inzet (zie hieronder).']
+      ],
+      codes:[
+        ['Beschrijving voor tool "Send an email"','TOOL 1',
+`Gebruik deze tool om de (potentiële) student per e-mail om ontbrekende informatie te vragen wanneer de toelatingsgegevens nog niet compleet zijn.`],
+        ['Beschrijving voor tool "Create a task"','TOOL 2',
+`Gebruik deze tool zodra alle toelatingsgegevens compleet zijn. Maak een taak voor de studiebegeleider om contact op te nemen met de student en de toelating definitief te beoordelen. Zet in de taak: naam, opleiding en de aangeleverde gegevens.`]
+      ],
+      info:"De beschrijving van een tool is belangrijk: de agent kiest zelf wanneer hij een tool gebruikt, op basis van wat jij hier opschrijft."
+    },
+    {
+      n:6,title:"Test de agent",
+      lead:"We kijken of de agent zich gedraagt zoals bedoeld: vragen stellen bij ontbrekende info, en een taak maken als alles compleet is.",
+      subs:[
+        ['1','Open rechts het <span class="click">Test</span>-paneel'],
+        ['2','Typ bijvoorbeeld: <i>"Kan ik met een havo C&M-diploma naar HBO ICT?"</i>'],
+        ['3','Controleer dat de agent doorvraagt naar ontbrekende gegevens'],
+        ['4','Geef daarna volledige info en kijk of hij een taak aanmaakt'],
+        ['5','Test eventueel ook via de e-mailtrigger met een testmail.']
+      ],
+      note:"Publiceren naar een live kanaal lukt niet met een test-/trial-licentie. Geen zorgen, testen kan volledig in dit testpaneel."
+    },
+    {
+      n:7,title:"Ontdek de kanalen",opt:true,
+      lead:"Tot slot: waar kan deze agent straks allemaal leven? Bekijk de kanaalopties, daar zit de echte aha-moment.",
+      subs:[
+        ['1','Ga naar het tabblad <span class="click">Channels</span>'],
+        ['2','Bekijk de opties: <b>Website / Custom website</b>, <b>Teams</b>, <b>Email</b>, <b>WhatsApp</b>, <b>Facebook</b> en meer'],
+        ['3','Open <span class="click">Demo website</span> om een deelbare testpagina te genereren'],
+        ['4','Stel je voor: dezelfde agent op de CHE-website én in Teams voor de studiebegeleiders.']
+      ],
+      info:"Dit is waar het samenkomt: één agent, gebouwd op één middag, die op meerdere plekken tegelijk kan helpen. Precies hoe wij dit voor klanten inzetten."
+    }
+  ]
+};
+
+/* ---------- state ---------- */
+const idx = {app:0, agent:0};
+
+function buildProgress(t){
+  const wrap = document.getElementById('prog-'+t);
+  wrap.innerHTML='';
+  DATA[t].forEach((s,i)=>{
+    const d=document.createElement('div');
+    d.className='pdot';
+    d.onclick=()=>{idx[t]=i;renderStep(t);};
+    wrap.appendChild(d);
+  });
+}
+
+function renderStep(t){
+  const data=DATA[t];
+  const i=idx[t];
+  const box=document.getElementById('stepbox-'+t);
+
+  if(i>=data.length){ renderDone(t); return; }
+  const s=data[i];
+
+  let html=`<span class="num">${s.n}</span>`;
+  if(s.opt) html+=`<span class="opt">OPTIONEEL</span>`;
+  html+=`<h3>${s.title}</h3>`;
+  html+=`<p class="lead">${s.lead}</p>`;
+
+  if(s.subs){
+    html+=`<ul class="substeps">`;
+    s.subs.forEach(([b,txt])=>{html+=`<li><span class="b">${b}</span><span class="txt">${txt}</span></li>`;});
+    html+=`</ul>`;
+  }
+
+  if(s.table){
+    html+=`<table class="field-table"><tr><th>Kolom (naam)</th><th>Type</th></tr>`;
+    s.table.forEach(([c,ty])=>{html+=`<tr><td><code>${c}</code></td><td>${ty}</td></tr>`;});
+    html+=`</table>`;
+  }
+
+  if(s.codes){ s.codes.forEach(([lab,tag,code])=>{ html+=codeBlock(lab,tag,code); }); }
+
+  if(s.info) html+=`<div class="infobox">💡 ${s.info}</div>`;
+  if(s.note) html+=`<div class="note">⚠️ ${s.note}</div>`;
+
+  box.innerHTML=html;
+
+  // progress dots
+  document.querySelectorAll('#prog-'+t+' .pdot').forEach((d,k)=>{
+    d.className='pdot'+(k<i?' done':'')+(k===i?' current':'');
+  });
+  // nav
+  document.getElementById('prev-'+t).disabled = (i===0);
+  document.getElementById('count-'+t).textContent = `Stap ${i+1} van ${data.length}`;
+  document.getElementById('next-'+t).innerHTML = (i===data.length-1)?'Afronden ✓':'Volgende →';
+
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function renderDone(t){
+  const box=document.getElementById('stepbox-'+t);
+  const label = t==='app'?'bezoekersregistratie-app':'toelatingsagent';
+  box.innerHTML=`<div class="done-screen">
+    <div class="big">🎉</div>
+    <h3>Klaar! Je hebt je eigen ${label} gebouwd.</h3>
+    <p>Mooi werk. Denk nu eens aan je eigen procesopdracht: waar zou een app of agent het verschil kunnen maken? Pak ons erbij, we denken graag mee.</p>
+    <button class="btn next" onclick="goHome()">← Terug naar het overzicht</button>
+  </div>`;
+  document.querySelectorAll('#prog-'+t+' .pdot').forEach(d=>d.className='pdot done');
+  document.getElementById('count-'+t).textContent='Voltooid';
+  document.getElementById('prev-'+t).disabled=false;
+  document.getElementById('next-'+t).style.visibility='hidden';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function step(t,dir){
+  idx[t]=Math.min(DATA[t].length, Math.max(0, idx[t]+dir));
+  document.getElementById('next-'+t).style.visibility='visible';
+  renderStep(t);
+}
+
+function openTraining(t){
+  document.getElementById('home').style.display='none';
+  document.querySelectorAll('.training').forEach(e=>e.classList.remove('active'));
+  document.getElementById('training-'+t).classList.add('active');
+  document.getElementById('homeBtn').classList.add('show');
+  idx[t]=0;
+  buildProgress(t);
+  document.getElementById('next-'+t).style.visibility='visible';
+  renderStep(t);
+}
+
+function goHome(){
+  document.querySelectorAll('.training').forEach(e=>e.classList.remove('active'));
+  document.getElementById('home').style.display='block';
+  document.getElementById('homeBtn').classList.remove('show');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
