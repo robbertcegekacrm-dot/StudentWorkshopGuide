@@ -224,8 +224,8 @@
       <h4>Voordat je begint</h4>
       <ul>
         <li>Je werkt in een Engelstalige omgeving. Knopnamen noemen we daarom in het Engels (bijv. <b>+ New</b>, <b>Publish</b>).</li>
-        <li>Werk in tweetallen, één scherm volstaat. De ander leest mee en kopieert.</li>
         <li>Zie je een <span class="click" style="vertical-align:middle">knop</span>-markering? Dat is de plek waar je moet klikken.</li>
+        <li>Wordt er om een <b>licentie</b> gevraagd? Kies dan gewoon <b>Start free trial</b> (proeflicentie). Dat is voor vandaag voldoende.</li>
         <li>Vastgelopen? Steek je hand op, een van ons loopt rond.</li>
       </ul>
     </div>
@@ -302,7 +302,8 @@ const fx = {
     }
 );
 Notify("Bedankt, je bent geregistreerd!", NotificationType.Success);
-Reset(txtNaam); Reset(txtBedrijf); Reset(txtTelefoon); Reset(txtEmail)`,
+Reset(txtNaam); Reset(txtBedrijf); Reset(txtTelefoon); Reset(txtEmail);
+Navigate(scrOverzicht, ScreenTransition.Cover)`,
   gallery: `SortByColumns(
     Filter(
         Registraties,
@@ -311,7 +312,10 @@ Reset(txtNaam); Reset(txtBedrijf); Reset(txtTelefoon); Reset(txtEmail)`,
     "Bezoekdatum",
     SortOrder.Descending
 )`,
-  title: `"Bezoekers vandaag (" & CountRows(Gallery1.AllItems) & ")"`
+  title: `"Bezoekers vandaag (" & CountRows(Gallery1.AllItems) & ")"`,
+  navStart: `Navigate(scrAanmelden, ScreenTransition.Cover)`,
+  navOverzicht: `Navigate(scrOverzicht, ScreenTransition.Cover)`,
+  navTerug: `Navigate(scrAanmelden, ScreenTransition.UnCover)`
 };
 
 /* ---------- TRAINING DATA ---------- */
@@ -347,33 +351,36 @@ const DATA = {
       note:"Tip: er staat al een standaardkolom <b>Name</b> in de tabel. Die mag je laten staan of hergebruiken als <b>Naam</b>."
     },
     {
-      n:3,title:"Bouw de aanmeld-app",
-      lead:"Nu maken we de app waarin bezoekers zich aanmelden: invoervelden, een knop om op te slaan en een overzicht van wie er vandaag is.",
+      n:3,title:"Maak de app met drie schermen",
+      lead:"Nu bouwen we de app zelf. We werken met <b>drie schermen</b>: een startscherm, een aanmeldscherm en een overzichtscherm. Met de <b>Navigate</b>-functie stuur je de gebruiker van het ene naar het andere scherm.",
       subs:[
-        ['1','Klik links op <span class="click">Apps</span> → <span class="click">+ New app</span> → <b>Canvas</b>'],
-        ['2','Kies de indeling <b>Tablet</b> en geef de app een naam, bijv. <b>CHE Bezoekers</b>'],
-        ['3','Voeg invoervelden toe (<span class="click">+ Insert</span> → <b>Text input</b>) en noem ze: <b>txtNaam</b>, <b>txtBedrijf</b>, <b>txtTelefoon</b>, <b>txtEmail</b>'],
-        ['4','Voeg een knop toe (<span class="click">+ Insert</span> → <b>Button</b>) met tekst "Aanmelden". Plak in de <b>OnSelect</b> de code hieronder.'],
-        ['5','Voeg een <b>Gallery</b> toe (<span class="click">+ Insert</span> → <b>Vertical gallery</b>), kies <b>Registraties</b> als bron en plak de Items-code.']
+        ['1','Klik links op <span class="click">Apps</span> → <span class="click">+ New app</span> → <b>Canvas</b>. Kies indeling <b>Tablet</b> en noem de app <b>CHE Bezoekers</b>.'],
+        ['2','Maak drie schermen aan via <span class="click">+ New screen</span> (linksboven). Hernoem ze (dubbelklik op de naam) naar: <b>scrStart</b>, <b>scrAanmelden</b> en <b>scrOverzicht</b>.'],
+        ['3','<b>Scherm 1 – scrStart:</b> voeg een welkomsttekst toe (<span class="click">+ Insert</span> → <b>Label</b>) en een knop "Aanmelden". Plak in de <b>OnSelect</b> van de knop de Navigate-code (zie 1e blok).'],
+        ['4','<b>Scherm 2 – scrAanmelden:</b> voeg vier invoervelden toe (<span class="click">+ Insert</span> → <b>Text input</b>) en noem ze <b>txtNaam</b>, <b>txtBedrijf</b>, <b>txtTelefoon</b>, <b>txtEmail</b>. Voeg een knop "Aanmelden" toe en plak in <b>OnSelect</b> de opslaan-code (zie 2e blok). Die slaat op én navigeert daarna naar het overzicht.'],
+        ['5','<b>Scherm 3 – scrOverzicht:</b> voeg een <b>Gallery</b> toe (<span class="click">+ Insert</span> → <b>Vertical gallery</b>), kies <b>Registraties</b> als bron en plak in de eigenschap <b>Items</b> de overzichts-code (3e blok). Voeg een knop "Terug" toe met de terug-navigatie (4e blok).']
       ],
       codes:[
-        ['Knop "Aanmelden" → eigenschap OnSelect','OnSelect',fx.register],
-        ['Gallery → eigenschap Items (bezoekers van vandaag)','Items',fx.gallery],
-        ['Optioneel: titel boven de lijst → eigenschap Text','Text',fx.title]
+        ['Scherm 1 · knop "Aanmelden" → eigenschap OnSelect','OnSelect',fx.navStart],
+        ['Scherm 2 · knop "Aanmelden" → eigenschap OnSelect (opslaan + navigeren)','OnSelect',fx.register],
+        ['Scherm 3 · Gallery → eigenschap Items (bezoekers van vandaag)','Items',fx.gallery],
+        ['Scherm 3 · knop "Terug" → eigenschap OnSelect','OnSelect',fx.navTerug]
       ],
-      info:"Een eigenschap selecteer je linksboven in de formulebalk. Klik het element aan, kies de eigenschap (OnSelect / Items / Text) en plak de code."
+      info:"<b>Navigate(scherm, ScreenTransition.Cover)</b> brengt de gebruiker naar een ander scherm. Zo wordt het een echte app met meerdere pagina's in plaats van één lange lijst. Tip: een eigenschap (OnSelect / Items) selecteer je linksboven in de formulebalk nadat je een element hebt aangeklikt.",
+      note:"Let goed op de schermnamen: de code verwijst naar <b>scrAanmelden</b> en <b>scrOverzicht</b>. Wijken jouw namen af, pas ze dan ook in de code aan."
     },
     {
       n:4,title:"Testen",
-      lead:"Tijd om te kijken of alles werkt. We doorlopen de volledige flow als een echte bezoeker.",
+      lead:"Tijd om te kijken of alles werkt. We doorlopen de volledige flow als een echte bezoeker: van het startscherm naar het aanmeldscherm naar het overzicht.",
       subs:[
-        ['1','Klik rechtsboven op <span class="click">▷ Preview the app</span> (of toets F5)'],
-        ['2','Vul een naam, bedrijf, telefoon en e-mail in'],
-        ['3','Klik op <b>Aanmelden</b> → je ziet een groene bevestiging'],
-        ['4','Controleer dat de nieuwe bezoeker direct in de lijst verschijnt'],
-        ['5','Sluit de preview en klik op <span class="click">Save</span> en daarna <span class="click">Publish</span>']
+        ['1','Open <b>scrStart</b> en klik rechtsboven op <span class="click">▷ Preview the app</span> (of toets F5)'],
+        ['2','Klik op <b>Aanmelden</b> → je gaat automatisch naar het aanmeldscherm'],
+        ['3','Vul naam, bedrijf, telefoon en e-mail in en klik op <b>Aanmelden</b>'],
+        ['4','Je ziet een groene bevestiging en gaat automatisch naar het overzicht, waar je nieuwe bezoeker bovenaan staat'],
+        ['5','Klik op <b>Terug</b> om te controleren dat de navigatie beide kanten op werkt'],
+        ['6','Sluit de preview en klik op <span class="click">Save</span> en daarna <span class="click">Publish</span>']
       ],
-      note:"Werkt het niet? Check of je veldnamen (txtNaam, txtBedrijf…) exact overeenkomen met de namen in de code. Hoofdletters tellen mee."
+      note:"Werkt het niet? Check of je veldnamen (txtNaam, txtBedrijf…) en schermnamen (scrAanmelden, scrOverzicht) exact overeenkomen met de code. Hoofdletters tellen mee."
     },
     {
       n:5,title:"Beheer-app voor het bezoekersteam",opt:true,
